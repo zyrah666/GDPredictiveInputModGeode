@@ -38,6 +38,24 @@ Inputs near gamemode, speed, mirror or teleport portals are never delayed.
 
 This is basically an input assist, so runs with it on don't count for leaderboards or list submissions (obviously)
 
+## Android port
+
+This branch adds Android (arm32 / arm64, Geode Launcher) support for GD 2.2091.
+**All credit for the mod itself goes to [ZakME](https://github.com/ZakME)**; the original project is
+[ZakME/GDPredictiveInputModGeode](https://github.com/ZakME/GDPredictiveInputModGeode).
+Android port by [DanyahMR](https://github.com/DanyahMR).
+
+Modified on 2026-12-04 (GPL-3.0 section 5a notice). Changes from the original:
+
+- `mod.json`: added `android32` / `android64` targets and listed both developers.
+- `Hooks.cpp`: the Windows-only fixed-address hook of `gameEventTriggered` is now used only on Windows; other platforms override it through the bindings. Added a pause-menu button on mobile to cycle the buffer mode (there is no F6 key on a phone).
+- `Layout.cpp`: offset checks read from the Windows binary are now compiled only on Windows.
+- `.github/workflows/build.yml`: builds Windows + Android 32/64 and packages one `.geode`.
+
+**Status: untested on a device.** The simulator copies PlayerObject physics fields that were verified against the
+Windows binary only, so Android behaviour may differ. On a phone, lower *Click-Mode Lookahead* if you see lag.
+Use the `self-check` setting to measure prediction accuracy.
+
 ## License
 
 GPL-3.0, see [LICENSE](LICENSE). Do whatever you want with it, just keep it open source.
