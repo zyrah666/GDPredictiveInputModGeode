@@ -1,13 +1,15 @@
 {
     "geode": "6.0.0",
     "gd": {
-        "win": "2.2091"
+        "win": "2.2091",
+        "android32": "2.2091",
+        "android64": "2.2091"
     },
     "id": "zakme.predictive_input",
     "name": "Predictive Input Buffer",
     "version": "v1.0.0",
-    "developer": "ZakME",
-    "description": "Delays a click by a few physics ticks when clicking now would kill you but clicking slightly later would not.",
+    "developers": ["ZakME", "DanyahMR"],
+    "description": "Delays a click by a few physics ticks when clicking now would kill you but clicking slightly later would not.\n\nOriginal mod by <cy>ZakME</c>. Android port by DanyahMR.",
     "settings": {
         "mode": {
             "name": "Buffer Mode",
