@@ -1,9 +1,9 @@
 {
     "geode": "6.0.0",
     "gd": {
+            "gd": {
         "win": "2.2091",
-        "android32": "2.2091",
-        "android64": "2.2091"
+        "android": "2.2091"
     },
     "id": "zakme.predictive_input",
     "name": "Predictive Input Buffer",
