@@ -8,6 +8,10 @@
 
 #include <cstddef>
 
+// Android port note (2026-12-04): the offsets below were read from the Windows
+// 2.2091 binary, so these checks only make sense there. On other platforms the
+// struct layout comes from the bindings and is not verified by this file.
+#if defined(GEODE_IS_WINDOWS)
 #define PIB_EXPECT_OFFSET(type, member, offset) \
     static_assert(offsetof(type, member) == (offset), #type "::" #member " is not at " #offset)
 
@@ -52,3 +56,4 @@ PIB_EXPECT_OFFSET(GJBaseGameLayer, m_clickBetweenSteps, 0x38f1);
 static_assert(offsetof(GJBaseGameLayer, m_gameState) + offsetof(GJGameState, m_isDualMode) == 0x422,
     "GJGameState::m_isDualMode is not at GJBaseGameLayer+0x422");
 PIB_EXPECT_OFFSET(LevelSettingsObject, m_twoPlayerMode, 0x154);
+#endif // GEODE_IS_WINDOWS
