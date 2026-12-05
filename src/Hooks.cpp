@@ -8,6 +8,7 @@
 #include <Geode/modify/EffectGameObject.hpp>
 #include <Geode/modify/GameObject.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
+#include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/PlayerObject.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 
@@ -363,6 +364,16 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
         }
         GJBaseGameLayer::flipGravity(player, flip, noEffects);
     }
+
+#if !defined(GEODE_IS_WINDOWS)
+    // Android port (2026-12-04): Event triggers must not fire while the
+    // simulator runs. Windows hooks this function by address (below); other
+    // platforms have no fixed address, so they override it through the bindings.
+    void gameEventTriggered(GJGameEvent event, int material, int playerID) {
+        if (Simulator::get().active()) return;
+        GJBaseGameLayer::gameEventTriggered(event, material, playerID);
+    }
+#endif
 };
 
 class $modify(PIBPlayerObject, PlayerObject) {
@@ -399,6 +410,7 @@ class $modify(PIBEffectGameObject, EffectGameObject) {
     }
 };
 
+#if defined(GEODE_IS_WINDOWS)
 namespace {
     // GJBaseGameLayer::gameEventTriggered drives Event triggers in levels. Its
     // 2.2091 binding is a placeholder, so it is hooked by address (found by
@@ -411,16 +423,53 @@ namespace {
         reinterpret_cast<GameEventFn>(base::get() + kGameEventTriggered)(self, event, material, playerID);
     }
 }
+#endif
+
+#if defined(GEODE_IS_MOBILE)
+// Android port (2026-12-04): phones have no F6 key, so the pause menu gets a
+// button that cycles the buffer mode the same way the key does.
+class $modify(PIBPauseLayer, PauseLayer) {
+    struct Fields {
+        Ref<ButtonSprite> sprite;
+    };
+
+    void customSetup() {
+        PauseLayer::customSetup();
+
+        auto text = fmt::format("Buffer: {}", currentModeName());
+        auto sprite = ButtonSprite::create(text.c_str(), "bigFont.fnt", "GJ_button_04.png", 0.5f);
+        m_fields->sprite = sprite;
+
+        auto item = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(PIBPauseLayer::onCycleBuffer));
+        auto menu = CCMenu::create();
+        menu->setPosition({ 0.f, 0.f });
+        item->setPosition({ CCDirector::get()->getWinSize().width - 80.f, 28.f });
+        menu->addChild(item);
+        this->addChild(menu);
+    }
+
+    void onCycleBuffer(CCObject*) {
+        cycleMode();
+        if (auto sprite = m_fields->sprite.data()) {
+            auto text = fmt::format("Buffer: {}", currentModeName());
+            sprite->setString(text.c_str());
+        }
+        refreshStatus();
+    }
+};
+#endif
 
 $on_mod(Loaded) {
     initSettings([] { refreshStatus(); });
 
+#if defined(GEODE_IS_WINDOWS)
     auto hooked = Mod::get()->hook(
         reinterpret_cast<void*>(base::get() + kGameEventTriggered),
         &gameEventTriggeredHook,
         "GJBaseGameLayer::gameEventTriggered"
     );
     if (!hooked) log::error("Failed to hook gameEventTriggered: {}", hooked.unwrapErr());
+#endif
 
     listenForKeybindSettingPresses("cycle-mode", [](Keybind const&, bool down, bool repeat, double) {
         if (!down || repeat || !currentPlayLayer()) return false;
